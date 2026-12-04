@@ -1,0 +1,165 @@
+---
+openapi: 3.0.1
+info:
+  title: PayFlow Ruby - API de Pagamentos
+  version: v1
+  description: API REST para criação, consulta e acompanhamento de pagamentos.
+servers:
+- url: http://localhost:3000
+  description: Ambiente local de desenvolvimento
+components:
+  schemas:
+    Payment:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        amount:
+          type: string
+          example: '39.90'
+        currency:
+          type: string
+          example: BRL
+        provider:
+          type: string
+          example: JUNTOS_SE_FAZ
+        payment_method:
+          type: string
+          example: pix
+        status:
+          type: string
+          enum:
+          - pending
+          - approved
+          - declined
+          - failed
+          example: pending
+        description:
+          type: string
+          example: Pagamento do pedido 123
+        customer_email:
+          type: string
+          example: cliente@example.com
+        external_reference:
+          type: string
+          example: pedido-123
+        provider_payment_id:
+          type: string
+          nullable: true
+          example: gateway-payment-123
+        created_at:
+          type: string
+          format: date_time
+        updated_at:
+          type: string
+          format: date_time
+consumes:
+- application/json
+produces:
+- application/json
+paths:
+  "/api/v1/payments":
+    post:
+      summary: Cria um pagamento
+      tags:
+      - Payments
+      parameters:
+      - name: Idempotency-Key
+        in: header
+        required: false
+        schema:
+          type: string
+        description: Chave única para evitar pagamentos duplicados.
+      responses:
+        '201':
+          description: Pagamento criado
+        '200':
+          description: Pagamento existente retornado por idempotência
+        '400':
+          description: Parâmetros obrigatórios ausentes
+        '422':
+          description: Dados de pagamento inválidos
+        '502':
+          description: Gateway rejeitou a solicitação
+        '503':
+          description: Integração com o gateway indisponível
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                payment:
+                  type: object
+                  properties:
+                    amount:
+                      type: number
+                      example: 39.9
+                    currency:
+                      type: string
+                      example: BRL
+                    payment_method:
+                      type: string
+                      example: pix
+                    description:
+                      type: string
+                      example: Pagamento do pedido 123
+                    customer_email:
+                      type: string
+                      example: cliente@example.com
+                    external_reference:
+                      type: string
+                      example: pedido-123
+                  required:
+                  - amount
+              required:
+              - payment
+        required: true
+    get:
+      summary: Lista os pagamentos
+      tags:
+      - Payments
+      parameters:
+      - name: status
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - pending
+          - approved
+          - declined
+          - failed
+        description: Filtra os pagamentos pelo status.
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 50
+        description: Quantidade máxima de pagamentos retornados.
+      responses:
+        '200':
+          description: Lista de pagamentos retornada
+        '422':
+          description: Status informado é inválido
+  "/api/v1/payments/{id}":
+    get:
+      summary: Consulta um pagamento específico
+      tags:
+      - Payments
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+        description: Identificador local do pagamento.
+      responses:
+        '200':
+          description: Pagamento encontrado
+        '404':
+          description: Pagamento não encontrado

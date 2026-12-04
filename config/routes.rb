@@ -1,5 +1,7 @@
 # Define as rotas HTTP disponíveis na aplicação.
 Rails.application.routes.draw do
+  mount Rswag::Ui::Engine => '/api-docs'
+  mount Rswag::Api::Engine => '/api-docs'
   # Verifica se a aplicação está funcionando.
   get "up" => "rails/health#show", as: :rails_health_check
 
