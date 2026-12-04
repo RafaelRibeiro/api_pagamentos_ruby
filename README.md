@@ -64,25 +64,48 @@ A integração com o Juntos Se Faz está isolada em um cliente próprio, reduzin
 
 ## ⚙️ Pré-requisitos
 
-- Docker Desktop.
-- Docker Compose.
-- Git.
+Antes de executar o projeto, é necessário instalar:
 
-Não é necessário instalar Ruby ou PostgreSQL diretamente na máquina, pois o ambiente de desenvolvimento utiliza containers Docker.
+### 1. Git
+
+Utilizado para clonar o repositório e gerenciar o código-fonte.
+
+- Download: https://git-scm.com/downloads
+
+### 2. Docker Desktop
+
+Utilizado para executar a aplicação e o banco de dados em containers.
+
+- Download: https://www.docker.com/products/docker-desktop/
+
+O Docker Desktop já inclui o Docker Compose, utilizado para gerenciar os serviços do projeto.
+
+Após a instalação, abra o Docker Desktop e aguarde até que o serviço esteja em execução.
+
+### 3. Editor de código (opcional)
+
+Recomendamos um editor para visualizar e editar o código-fonte.
+
+- [Visual Studio Code](https://code.visualstudio.com/)
+- [Cursor](https://cursor.com/)
+
+**Observação:** Ruby, Ruby on Rails, PostgreSQL e as dependências da aplicação são configurados e executados dentro dos containers Docker. Não é necessário instalá-los diretamente na máquina.
 
 ## 🚀 Instalação
 
-Clone o repositório:
+### 1. Clonar o repositório
 
 ```bash
 git clone https://github.com/RafaelRibeiro/api_pagamentos_ruby.git
 ```
 
-Acesse a pasta:
+### 2. Acessar a pasta do projeto
 
 ```bash
 cd api_pagamentos_ruby
 ```
+
+### 3. Configurar as variáveis de ambiente
 
 Crie o arquivo `.env` na raiz do projeto utilizando o `.env.example` como referência.
 
@@ -107,19 +130,19 @@ Para utilizar a integração, configure as credenciais disponibilizadas pelo Jun
 
 ## 🚀 Executando com Docker
 
-Inicie os containers:
+### 1. Iniciar os containers
 
 ```bash
 docker compose up -d
 ```
 
-Verifique os serviços:
+### 2. Verificar os serviços
 
 ```bash
 docker compose ps
 ```
 
-Crie e prepare o banco de dados:
+### 3. Criar e preparar o banco de dados
 
 ```bash
 docker compose exec app bundle exec rails db:create db:migrate
