@@ -1,9 +1,8 @@
-
 # 💳 PayFlow Ruby — API de Pagamentos
 
-API REST para gerenciamento de pagamentos, desenvolvida com Ruby on Rails e PostgreSQL.
+API REST para criação e consulta de pagamentos, desenvolvida com Ruby on Rails e PostgreSQL.
 
-O projeto tem como objetivo implementar uma API backend para criação e consulta de pagamentos, com integração a um gateway externo, persistência de dados, validações, tratamento de erros e testes automatizados.
+O projeto implementa uma API backend para gerenciamento de pagamentos, com integração a um gateway externo, persistência de dados, validações, tratamento de erros, histórico de status, idempotência, documentação interativa e testes automatizados.
 
 ## 🎯 Objetivos
 
@@ -28,31 +27,40 @@ O projeto tem como objetivo implementar uma API backend para criação e consult
 
 ## 🏗️ Arquitetura
 
-A aplicação utiliza Ruby on Rails em modo API, com organização voltada à separação de responsabilidades entre controladores, modelos e serviços.
+A aplicação utiliza Ruby on Rails em modo API, com separação de responsabilidades entre controladores, modelos e serviços.
 
-A integração com o gateway de pagamentos será isolada em uma camada própria, evitando acoplamento entre as regras de negócio e o provedor externo.
+A estrutura contempla:
 
-A persistência utiliza os models Payment e PaymentStatusHistory. O segundo registra as alterações de status e mantém o relacionamento com o pagamento correspondente, permitindo rastreabilidade.
+- **Controllers:** recebem as requisições HTTP, encaminham os dados para os serviços e retornam as respostas.
+- **Models:** representam as entidades e concentram as validações e regras de persistência.
+- **Services:** isolam as regras de negócio e a comunicação com o gateway externo.
+
+A persistência utiliza os models `Payment` e `PaymentStatusHistory`.
+
+O model `Payment` representa os pagamentos. Já `PaymentStatusHistory` registra as alterações de status, permitindo acompanhar o histórico de cada operação.
+
+A integração com o Juntos Se Faz está isolada em um cliente próprio, reduzindo o acoplamento entre as regras de negócio e o provedor externo.
 
 ## 📋 Funcionalidades
 
-- [x] Estrutura inicial da aplicação Rails.
+- [x] Estrutura da aplicação Rails em modo API.
 - [x] Configuração do PostgreSQL.
 - [x] Ambiente de desenvolvimento com Docker Compose.
 - [x] Configuração das variáveis de ambiente.
-- [x] Instalação das dependências principais.
 - [x] Modelagem e persistência de pagamentos.
 - [x] Model `Payment` com validações.
-- [x] Histórico de alterações de status dos pagamentos.
+- [x] Histórico de alterações de status.
 - [x] Relacionamento entre pagamentos e histórico.
-- [x] Configuração do RSpec.
-- [x] Testes automatizados dos models.
-- [ ] Criação de pagamentos.
-- [ ] Consulta de pagamentos.
-- [ ] Integração com Juntos Se Faz.
-- [ ] Tratamento de respostas e erros do gateway.
-- [ ] Testes automatizados dos endpoints e serviços.
-- [ ] Documentação Swagger/OpenAPI.
+- [x] Criação de pagamentos.
+- [x] Consulta individual de pagamentos.
+- [x] Listagem de pagamentos.
+- [x] Filtro de pagamentos por status.
+- [x] Limitação da quantidade de registros retornados.
+- [x] Controle de idempotência por meio do header `Idempotency-Key`.
+- [x] Integração HTTP com o gateway Juntos Se Faz.
+- [x] Tratamento de erros e respostas do gateway.
+- [x] Testes automatizados dos models, serviços e endpoints.
+- [x] Documentação interativa com Swagger/OpenAPI.
 
 ## ⚙️ Pré-requisitos
 
@@ -76,15 +84,13 @@ Acesse a pasta:
 cd api-pagamentos_ruby
 ```
 
-Configure as variáveis de ambiente utilizando o arquivo `.env.example` como referência.
+Crie o arquivo `.env` na raiz do projeto utilizando o `.env.example` como referência.
 
-Crie o arquivo `.env` na raiz do projeto e configure os valores necessários.
+Configure as variáveis necessárias antes de iniciar a aplicação.
 
 ## 🔧 Variáveis de ambiente
 
 As configurações do projeto são realizadas por variáveis de ambiente.
-
-Principais variáveis:
 
 | Variável | Descrição |
 |---|---|
@@ -111,10 +117,10 @@ Verifique os serviços:
 docker compose ps
 ```
 
-Crie os bancos de dados:
+Crie e prepare o banco de dados:
 
 ```bash
-docker compose exec app bundle exec rails db:create
+docker compose exec app bundle exec rails db:create db:migrate
 ```
 
 A aplicação ficará disponível em:
@@ -125,7 +131,7 @@ http://localhost:3000
 
 ## ❤️ Health Check
 
-A aplicação Rails disponibiliza inicialmente o endpoint:
+A aplicação disponibiliza o endpoint:
 
 ```http
 GET /up
@@ -133,11 +139,129 @@ GET /up
 
 Esse endpoint permite verificar se a aplicação está respondendo.
 
+## 💳 Endpoints da API
+
+A API disponibiliza os seguintes endpoints:
+
+| Método | Endpoint | Descrição |
+|---|---|---|
+| `POST` | `/api/v1/payments` | Cria um pagamento. |
+| `GET` | `/api/v1/payments` | Lista os pagamentos. |
+| `GET` | `/api/v1/payments/:id` | Consulta um pagamento específico. |
+
+### Criar pagamento
+
+```http
+POST /api/v1/payments
+```
+
+Exemplo de requisição:
+
+```json
+{
+  "payment": {
+    "amount": 39.90,
+    "currency": "BRL",
+    "payment_method": "pix",
+    "description": "Pagamento do pedido 123",
+    "customer_email": "cliente@example.com",
+    "external_reference": "pedido-123"
+  }
+}
+```
+
+Para evitar pagamentos duplicados em requisições repetidas, a API aceita o header:
+
+```http
+Idempotency-Key: pedido-123-unique-key
+```
+
+Quando uma chave já utilizada é enviada novamente, o pagamento existente é retornado em vez de criar uma nova operação.
+
+### Listar pagamentos
+
+```http
+GET /api/v1/payments
+```
+
+A listagem permite filtrar os pagamentos por status e limitar a quantidade de registros.
+
+Exemplo:
+
+```http
+GET /api/v1/payments?status=pending&limit=50
+```
+
+### Consultar pagamento
+
+```http
+GET /api/v1/payments/:id
+```
+
+Consulta os dados de um pagamento pelo identificador local.
+
+## 📡 Integração com gateway
+
+A aplicação utiliza o gateway Juntos Se Faz, configurado por meio de variáveis de ambiente.
+
+A comunicação HTTP é realizada com a biblioteca Faraday, utilizando autenticação Bearer e formato JSON.
+
+O fluxo de criação contempla:
+
+1. Recebimento dos dados da requisição.
+2. Verificação da chave de idempotência.
+3. Validação dos dados do pagamento.
+4. Verificação da configuração do token.
+5. Persistência do pagamento.
+6. Comunicação com o gateway.
+7. Atualização do status conforme a resposta recebida.
+8. Registro do histórico de status.
+
+A integração está implementada, mas sua validação ponta a ponta no ambiente Sandbox depende de credenciais válidas fornecidas pelo gateway.
+
+## ⚠️ Tratamento de erros
+
+A API utiliza códigos HTTP para representar os resultados das operações.
+
+| Código HTTP | Descrição |
+|---|---|
+| `200` | Pagamento existente retornado por idempotência ou consulta realizada com sucesso. |
+| `201` | Pagamento criado. |
+| `400` | Parâmetros obrigatórios ausentes. |
+| `404` | Pagamento não encontrado. |
+| `422` | Dados de pagamento inválidos. |
+| `502` | Erro ou rejeição na comunicação com o gateway. |
+| `503` | Integração indisponível por falta de configuração do token. |
+
+## 📚 Documentação da API
+
+A documentação interativa utiliza Swagger/OpenAPI, permitindo visualizar os endpoints, consultar parâmetros, verificar schemas e executar requisições.
+
+Com a aplicação em execução, acesse:
+
+**Swagger UI:**
+
+```text
+http://localhost:3000/api-docs
+```
+
+**Especificação OpenAPI:**
+
+```text
+http://localhost:3000/api-docs/v1/swagger.yaml
+```
+
+Para regenerar a documentação:
+
+```bash
+docker compose exec app bundle exec rake rswag:specs:swaggerize
+```
+
 ## 🧪 Testes
 
 Os testes automatizados são desenvolvidos utilizando RSpec e executados dentro do container da aplicação.
 
-Para executar toda a suíte de testes:
+Para executar toda a suíte:
 
 ```bash
 docker compose exec app bundle exec rspec
@@ -145,24 +269,13 @@ docker compose exec app bundle exec rspec
 
 ### Cobertura atual
 
-- Model Payment: 17 exemplos.
-- Model PaymentStatusHistory: 10 exemplos.
-- Total: 27 exemplos.
-- Resultado: 27 testes aprovados, sem falhas.
+- Model `Payment`: 17 exemplos.
+- Model `PaymentStatusHistory`: 10 exemplos.
+- Serviço de criação de pagamentos: 8 exemplos.
+- Testes de requisições: 10 exemplos.
+- Testes de documentação Swagger: 10 exemplos.
 
-## 🔐 Integração com gateway
-
-O projeto utilizará o gateway Juntos Se Faz em ambiente Sandbox.
-
-A comunicação será realizada por requisições HTTP autenticadas, utilizando token configurado por variável de ambiente.
-
-O fluxo de integração será documentado após sua implementação e validação.
-
-## 📚 Documentação da API
-
-A documentação interativa será disponibilizada utilizando Swagger/OpenAPI.
-
-A URL será informada nesta seção após a configuração da documentação.
+**Total: 55 exemplos, 0 falhas.**
 
 ## 🧠 Uso de Inteligência Artificial
 
@@ -173,6 +286,7 @@ O ChatGPT foi utilizado como apoio durante o desenvolvimento para:
 - Explicação de conceitos e tecnologias.
 - Apoio na documentação.
 - Revisão de código e identificação de possíveis melhorias.
+- Apoio na elaboração e análise dos testes automatizados.
 
 As implementações são revisadas e testadas durante o desenvolvimento.
 
