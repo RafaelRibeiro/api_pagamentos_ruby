@@ -1,0 +1,50 @@
+services:
+  # Banco de dados PostgreSQL.
+  postgres:
+    image: postgres:16-alpine
+    container_name: payflow-ruby-postgres
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-payflow}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-payflow_dev_password}
+      POSTGRES_DB: ${POSTGRES_DB:-api_pagamentos_ruby_development}
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_ruby_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  # Aplicação Ruby on Rails.
+    # Aplicação Ruby on Rails em ambiente de desenvolvimento.
+  app:
+    image: ruby:3.4.13-slim
+    container_name: payflow-ruby-app
+    working_dir: /rails
+    command: >
+      bash -c "apt-get update &&
+      apt-get install -y --no-install-recommends build-essential libpq-dev &&
+      bundle install &&
+      bundle exec rails server -b 0.0.0.0"
+    environment:
+      RAILS_ENV: development
+      DB_HOST: postgres
+      DB_PORT: 5432
+      POSTGRES_USER: ${POSTGRES_USER:-payflow}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-payflow_dev_password}
+      POSTGRES_DB: ${POSTGRES_DB:-api_pagamentos_ruby_development}
+    volumes:
+      - .:/rails
+    ports:
+      - "3000:3000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+# Volume persistente para os dados do PostgreSQL.
+volumes:
+  postgres_ruby_data:

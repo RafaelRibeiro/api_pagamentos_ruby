@@ -1,0 +1,43 @@
+
+# Configuração padrão compartilhada pelos ambientes.
+default: &default
+  adapter: postgresql
+  encoding: unicode
+  pool: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
+  host: <%= ENV.fetch("DB_HOST") { "localhost" } %>
+  port: <%= ENV.fetch("DB_PORT") { 5432 } %>
+  username: <%= ENV.fetch("POSTGRES_USER") { "payflow" } %>
+  password: <%= ENV.fetch("POSTGRES_PASSWORD") { "payflow_dev_password" } %>
+
+# Configuração do ambiente de desenvolvimento.
+development:
+  <<: *default
+  database: <%= ENV.fetch("POSTGRES_DB") { "api_pagamentos_ruby_development" } %>
+
+# Configuração do ambiente de testes.
+test:
+  <<: *default
+  database: <%= ENV.fetch("POSTGRES_TEST_DB") { "api_pagamentos_ruby_test" } %>
+
+# Configuração do ambiente de produção.
+production:
+  primary: &primary_production
+    <<: *default
+    database: api_pagamentos_ruby_production
+    username: api_pagamentos_ruby
+    password: <%= ENV["API_PAGAMENTOS_RUBY_DATABASE_PASSWORD"] %>
+
+  cache:
+    <<: *primary_production
+    database: api_pagamentos_ruby_production_cache
+    migrations_paths: db/cache_migrate
+
+  queue:
+    <<: *primary_production
+    database: api_pagamentos_ruby_production_queue
+    migrations_paths: db/queue_migrate
+
+  cable:
+    <<: *primary_production
+    database: api_pagamentos_ruby_production_cable
+    migrations_paths: db/cable_migrate
