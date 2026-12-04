@@ -26,14 +26,14 @@ module Payments
       external_reference: nil,    # Referência externa para identificar o pedido.
       idempotency_key: nil        # Chave utilizada para evitar pagamentos duplicados.
     )
-      @amount = BigDecimal(amount.to_s)         # Converte o valor para decimal, evitando imprecisão em operações financeiras.
-      @currency = currency                     # Armazena a moeda recebida.
-      @payment_method = payment_method         # Armazena o método de pagamento.
-      @description = description               # Armazena a descrição do pagamento.
-      @customer_email = customer_email         # Armazena o e-mail do cliente.
-      @external_reference = external_reference # Armazena a referência externa do pedido.
+      @amount = BigDecimal(amount.to_s)          # Converte o valor para decimal, evitando imprecisão em operações financeiras.
+      @currency = currency                      # Armazena a moeda recebida.
+      @payment_method = payment_method          # Armazena o método de pagamento.
+      @description = description                # Armazena a descrição do pagamento.
+      @customer_email = customer_email          # Armazena o e-mail do cliente.
+      @external_reference = external_reference  # Armazena a referência externa do pedido.
       @idempotency_key = idempotency_key.presence # Converte valores vazios para nil.
-      @created = false                         # Indica inicialmente que nenhum pagamento novo foi criado.
+      @created = false                          # Indica inicialmente que nenhum pagamento novo foi criado.
     end
 
     # Executa o fluxo completo de criação de um pagamento.
@@ -46,14 +46,11 @@ module Payments
         return @payment             # Encerra o fluxo sem criar outro pagamento.
       end
 
-      # Impede a integração quando o token não estiver configurado.
-      raise "Token do gateway Juntos Se Faz não configurado." if api_token.blank?
-
       # Converte o valor para centavos, evitando imprecisão decimal.
       amount_cents = (@amount * 100).round(0).to_i
 
-      # Cria o pagamento inicialmente com status pendente.
-      @payment = Payment.create!(
+      # Cria o objeto em memória para validar os dados antes de acessar o gateway.
+      @payment = Payment.new(
         amount_cents: amount_cents,                 # Valor do pagamento armazenado em centavos.
         currency: @currency,                        # Moeda utilizada na transação.
         provider: "JUNTOS_SE_FAZ",                   # Gateway responsável pelo processamento.
@@ -64,6 +61,15 @@ module Payments
         external_reference: @external_reference,   # Referência externa para identificar o pedido.
         idempotency_key: @idempotency_key          # Chave que impede a criação de pagamentos duplicados.
       )
+
+      # Executa as validações do model sem persistir o pagamento no banco.
+      @payment.validate!
+
+      # Impede a integração quando o token não estiver configurado.
+      raise "Token do gateway Juntos Se Faz não configurado." if api_token.blank?
+
+      # Persiste o pagamento somente depois das validações e da verificação do token.
+      @payment.save!
 
       @created = true # Indica que um novo pagamento foi persistido no banco de dados.
 
@@ -173,7 +179,7 @@ module Payments
       payment.payment_status_histories.create!(
         from_status: previous_status, # Status anterior à alteração.
         to_status: new_status,         # Novo status do pagamento.
-        reason: reason                 # Motivo ou origem da alteração.
+        reason: reason                 # Motivo da alteração.
       )
     end
   end
