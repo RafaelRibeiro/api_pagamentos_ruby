@@ -1,10 +1,13 @@
+# Define as rotas HTTP disponíveis na aplicação.
 Rails.application.routes.draw do
-  # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
-
-  # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.
-  # Can be used by load balancers and uptime monitors to verify that the app is live.
+  # Verifica se a aplicação está funcionando.
   get "up" => "rails/health#show", as: :rails_health_check
 
-  # Defines the root path route ("/")
-  # root "posts#index"
+  # Define a versão 1 da API.
+  namespace :api do
+    namespace :v1 do
+      # Permite criar, listar e consultar pagamentos.
+      resources :payments, only: [:create, :index, :show]
+    end
+  end
 end
