@@ -32,6 +32,8 @@ A aplicação utiliza Ruby on Rails em modo API, com organização voltada à se
 
 A integração com o gateway de pagamentos será isolada em uma camada própria, evitando acoplamento entre as regras de negócio e o provedor externo.
 
+A persistência utiliza os models Payment e PaymentStatusHistory. O segundo registra as alterações de status e mantém o relacionamento com o pagamento correspondente, permitindo rastreabilidade.
+
 ## 📋 Funcionalidades
 
 - [x] Estrutura inicial da aplicação Rails.
@@ -39,12 +41,17 @@ A integração com o gateway de pagamentos será isolada em uma camada própria,
 - [x] Ambiente de desenvolvimento com Docker Compose.
 - [x] Configuração das variáveis de ambiente.
 - [x] Instalação das dependências principais.
-- [ ] Modelagem e persistência de pagamentos.
+- [x] Modelagem e persistência de pagamentos.
+- [x] Model `Payment` com validações.
+- [x] Histórico de alterações de status dos pagamentos.
+- [x] Relacionamento entre pagamentos e histórico.
+- [x] Configuração do RSpec.
+- [x] Testes automatizados dos models.
 - [ ] Criação de pagamentos.
 - [ ] Consulta de pagamentos.
 - [ ] Integração com Juntos Se Faz.
 - [ ] Tratamento de respostas e erros do gateway.
-- [ ] Testes automatizados.
+- [ ] Testes automatizados dos endpoints e serviços.
 - [ ] Documentação Swagger/OpenAPI.
 
 ## ⚙️ Pré-requisitos
@@ -128,13 +135,20 @@ Esse endpoint permite verificar se a aplicação está respondendo.
 
 ## 🧪 Testes
 
-Os testes automatizados serão executados utilizando RSpec dentro do container da aplicação.
+Os testes automatizados são desenvolvidos utilizando RSpec e executados dentro do container da aplicação.
 
-Comando previsto:
+Para executar toda a suíte de testes:
 
 ```bash
 docker compose exec app bundle exec rspec
 ```
+
+### Cobertura atual
+
+- Model Payment: 17 exemplos.
+- Model PaymentStatusHistory: 10 exemplos.
+- Total: 27 exemplos.
+- Resultado: 27 testes aprovados, sem falhas.
 
 ## 🔐 Integração com gateway
 

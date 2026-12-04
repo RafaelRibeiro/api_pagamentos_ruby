@@ -1,6 +1,9 @@
 
 # Representa um pagamento armazenado no banco de dados.
 class Payment < ApplicationRecord
+  # Permite consultar todas as alterações de status deste pagamento.
+  has_many :payment_status_histories, dependent: :destroy
+
   # Define os status possíveis para um pagamento.
   STATUSES = %w[pending approved declined failed].freeze
 

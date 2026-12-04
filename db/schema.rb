@@ -10,9 +10,20 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_04_122932) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_04_124530) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
+
+  create_table "payment_status_histories", force: :cascade do |t|
+    t.bigint "payment_id", null: false
+    t.string "from_status"
+    t.string "to_status", null: false
+    t.text "reason"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["payment_id", "created_at"], name: "index_payment_status_histories_on_payment_and_date"
+    t.index ["payment_id"], name: "index_payment_status_histories_on_payment_id"
+  end
 
   create_table "payments", force: :cascade do |t|
     t.bigint "amount_cents", null: false
@@ -34,4 +45,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_122932) do
     t.index ["status"], name: "index_payments_on_status"
     t.check_constraint "amount_cents > 0", name: "payments_amount_cents_positive"
   end
+
+  add_foreign_key "payment_status_histories", "payments"
 end
