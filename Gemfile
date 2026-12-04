@@ -12,7 +12,7 @@ gem "rswag-api", "~> 2.16" # Disponibiliza a especificação OpenAPI.
 gem "rswag-ui", "~> 2.16" # Interface visual do Swagger.
 
 group :development, :test do
-  gem "rspec-rails", "~> 7.1" # Testes automatizados da aplicação.
+  gem "rspec-rails", "~> 8.1" # Testes automatizados da aplicação.
   gem "rswag-specs", "~> 2.16" # Geração da documentação a partir dos testes.
 end
 
