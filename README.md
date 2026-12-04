@@ -75,7 +75,7 @@ Não é necessário instalar Ruby ou PostgreSQL diretamente na máquina, pois o 
 Clone o repositório:
 
 ```bash
-git clone https://github.com/RafaelRibeiro/api-pagamentos_ruby.git
+git clone https://github.com/RafaelRibeiro/api_pagamentos_ruby.git
 ```
 
 Acesse a pasta:
