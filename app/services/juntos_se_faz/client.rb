@@ -7,7 +7,6 @@ module JuntosSeFaz
       "https://www.juntosefaz.com.br/gateway/api/v1"
     ).freeze
 
-    
     # Inicializa o cliente HTTP e configura a autenticação.
     def initialize
       # Recupera o token configurado no ambiente, sem armazená-lo no código.
@@ -30,8 +29,8 @@ module JuntosSeFaz
 
     # Envia uma solicitação de criação de pagamento ao gateway.
     def create_payment(payload)
-      # Envia os dados do pagamento para o endpoint de pagamentos.
-      response = @connection.post("/payments") do |request|
+      # Usa caminho relativo para preservar o prefixo /gateway/api/v1 da URL-base.
+      response = @connection.post("payments") do |request|
         # Converte o conteúdo Ruby para JSON.
         request.body = payload.to_json
       end
