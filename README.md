@@ -2,12 +2,12 @@
 
 API REST para criação e consulta de pagamentos, desenvolvida com Ruby on Rails e PostgreSQL.
 
-O projeto implementa uma API backend para gerenciamento de pagamentos, com integração a um gateway externo, persistência de dados, validações, tratamento de erros, histórico de status, idempotência, documentação interativa e testes automatizados.
+O projeto implementa uma API backend para gerenciamento de pagamentos, com integração funcional a um gateway externo em ambiente Staging, persistência de dados, validações, tratamento de erros, histórico de status, idempotência, documentação interativa e testes automatizados.
 
 ## 🎯 Objetivos
 
 - Desenvolver uma API REST para gerenciamento de pagamentos.
-- Integrar a aplicação ao gateway Juntos Se Faz em ambiente Sandbox.
+- Integrar a aplicação ao gateway Juntos Se Faz em ambiente Staging.
 - Persistir pagamentos e seus respectivos status.
 - Implementar validações e tratamento de erros.
 - Aplicar arquitetura em camadas e boas práticas de desenvolvimento.
@@ -57,7 +57,7 @@ A integração com o Juntos Se Faz está isolada em um cliente próprio, reduzin
 - [x] Filtro de pagamentos por status.
 - [x] Limitação da quantidade de registros retornados.
 - [x] Controle de idempotência por meio do header `Idempotency-Key`.
-- [x] Integração HTTP com o gateway Juntos Se Faz.
+- [x] Integração HTTP funcional com o gateway Juntos Se Faz em Staging.
 - [x] Tratamento de erros e respostas do gateway.
 - [x] Testes automatizados dos models, serviços e endpoints.
 - [x] Documentação interativa com Swagger/OpenAPI.
@@ -81,7 +81,7 @@ git clone https://github.com/RafaelRibeiro/api-pagamentos_ruby.git
 Acesse a pasta:
 
 ```bash
-cd api-pagamentos_ruby
+cd api_pagamentos_ruby
 ```
 
 Crie o arquivo `.env` na raiz do projeto utilizando o `.env.example` como referência.
@@ -98,12 +98,14 @@ As configurações do projeto são realizadas por variáveis de ambiente.
 | `POSTGRES_PASSWORD` | Senha do PostgreSQL. |
 | `POSTGRES_DB` | Banco de dados de desenvolvimento. |
 | `POSTGRES_TEST_DB` | Banco de dados de testes. |
-| `JUNTOS_SE_FAZ_BASE_URL` | Endereço da API do gateway. |
+| `JUNTOS_SE_FAZ_BASE_URL` | Endereço-base da API do gateway. |
 | `JUNTOS_SE_FAZ_API_TOKEN` | Token de autenticação do gateway. |
 
 **Importante:** o arquivo `.env` contém configurações locais e credenciais. Ele não deve ser versionado no Git.
 
-## 🐳 Executando com Docker
+Para utilizar a integração, configure as credenciais disponibilizadas pelo Juntos Se Faz no ambiente Staging.
+
+## 🚀 Executando com Docker
 
 Inicie os containers:
 
@@ -204,6 +206,12 @@ Consulta os dados de um pagamento pelo identificador local.
 
 A aplicação utiliza o gateway Juntos Se Faz, configurado por meio de variáveis de ambiente.
 
+**URL-base:**
+
+```text
+https://www.juntosefaz.com.br/gateway/api/v1
+```
+
 A comunicação HTTP é realizada com a biblioteca Faraday, utilizando autenticação Bearer e formato JSON.
 
 O fluxo de criação contempla:
@@ -217,7 +225,23 @@ O fluxo de criação contempla:
 7. Atualização do status conforme a resposta recebida.
 8. Registro do histórico de status.
 
-A integração está implementada, mas sua validação ponta a ponta no ambiente Sandbox depende de credenciais válidas fornecidas pelo gateway.
+### Validação da integração
+
+A integração foi validada ponta a ponta no ambiente Staging do Juntos Se Faz.
+
+Os testes realizados confirmaram:
+
+- `GET /health`: resposta HTTP `200`, confirmando a autenticação e o ambiente Staging.
+- `POST /payments`: resposta HTTP `201`, confirmando a criação do pagamento simulado pelo gateway.
+- Fluxo pela API local: pagamento criado, resposta do gateway processada e dados persistidos no PostgreSQL, incluindo o identificador retornado pelo provedor e o histórico inicial de status.
+
+O ambiente Staging utiliza pagamentos simulados e não movimenta dinheiro real.
+
+### Comunicação HTTP
+
+O cliente Faraday utiliza caminhos relativos nas requisições aos endpoints do gateway.
+
+Essa configuração preserva o prefixo `/gateway/api/v1` definido na URL-base, evitando que o caminho da API seja descartado durante a montagem da URL final.
 
 ## ⚠️ Tratamento de erros
 
@@ -254,17 +278,19 @@ http://localhost:3000/api-docs/v1/swagger.yaml
 Para regenerar a documentação:
 
 ```bash
-docker compose exec app bundle exec rake rswag:specs:swaggerize
+docker compose exec -e RAILS_ENV=test app bundle exec rake rswag:specs:swaggerize
 ```
 
 ## 🧪 Testes
 
 Os testes automatizados são desenvolvidos utilizando RSpec e executados dentro do container da aplicação.
 
+**Importante:** os testes devem ser executados com `RAILS_ENV=test` para garantir a utilização do banco de dados de testes, separado do banco de desenvolvimento.
+
 Para executar toda a suíte:
 
 ```bash
-docker compose exec app bundle exec rspec
+docker compose exec -e RAILS_ENV=test app bundle exec rspec
 ```
 
 ### Cobertura atual
@@ -277,18 +303,18 @@ docker compose exec app bundle exec rspec
 
 **Total: 55 exemplos, 0 falhas.**
 
-## 🧠 Uso de Inteligência Artificial
+## 🧠 Utilização de Inteligência Artificial
 
-O ChatGPT foi utilizado como apoio durante o desenvolvimento para:
+Foi utilizado o **ChatGPT (OpenAI)** como ferramenta de apoio durante o desenvolvimento, nas seguintes atividades:
 
-- Planejamento da arquitetura.
-- Orientação na implementação.
-- Explicação de conceitos e tecnologias.
-- Apoio na documentação.
-- Revisão de código e identificação de possíveis melhorias.
-- Apoio na elaboração e análise dos testes automatizados.
+- **Planejamento:** discussão da arquitetura e organização das responsabilidades da aplicação.
+- **Implementação:** apoio no desenvolvimento e revisão de funcionalidades, integração com o gateway Juntos Se Faz e documentação Swagger/OpenAPI.
+- **Resolução de problemas:** investigação de erros, análise de alternativas e aprimoramento do código.
+- **Testes e documentação:** apoio na elaboração dos testes RSpec e revisão do README.
 
-As implementações são revisadas e testadas durante o desenvolvimento.
+As sugestões foram avaliadas criticamente e adaptadas conforme os requisitos do projeto. A implementação envolveu análise das soluções, decisões técnicas e validação prática das funcionalidades.
+
+A solução foi validada com **55 testes automatizados sem falhas**, além de testes dos endpoints, persistência no PostgreSQL e integração ponta a ponta com o gateway em ambiente Staging.
 
 ## 👨‍💻 Autor
 
