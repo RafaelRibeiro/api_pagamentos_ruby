@@ -4,7 +4,7 @@ source "https://rubygems.org"
 ruby "3.4.13" # Fixa a versão do Ruby utilizada no projeto.
 
 gem "rails", "8.1.4.1" # Framework principal da API.
-gem "pg", "~> 1.5" # Adaptador de conexão com PostgreSQL.
+gem "pg", "~> 1.7" # Adaptador de conexão com PostgreSQL.
 gem "puma", "~> 6.0" # Servidor HTTP da aplicação.
 
 gem "faraday", "~> 2.12" # Cliente HTTP para integrar com o gateway.
